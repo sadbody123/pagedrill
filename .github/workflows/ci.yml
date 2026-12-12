@@ -29,7 +29,10 @@ jobs:
           cache: npm
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y build-essential libgtk-3-dev libwebkit2gtk-4.1-dev
+        run: |
+          bash .github/scripts/ubuntu-sources.sh
+          sudo apt-get update
+          sudo apt-get install -y build-essential libgtk-3-dev libwebkit2gtk-4.1-dev
       - run: npm ci
       - run: npm audit --audit-level=high
       - name: Check generated HTTP contract
@@ -105,7 +108,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          bash .github/scripts/ubuntu-sources.sh
+          npx playwright install --with-deps chromium
       - run: npm run frontend:build
       - run: npm run frontend:e2e:http
       - run: npm run frontend:e2e
@@ -141,7 +146,10 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: go.sum
       - name: Install rendering tools
-        run: sudo apt-get update && sudo apt-get install -y libreoffice-impress poppler-utils imagemagick
+        run: |
+          bash .github/scripts/ubuntu-sources.sh
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-impress poppler-utils imagemagick
       - name: Generate PPTX fixture
         env:
           COURSE_GENERATOR_PPTX_FIXTURE: ${{ runner.temp }}/course.pptx

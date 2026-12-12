@@ -3,3 +3,5 @@
 testdata/legacy/** -text
 examples/**/lessons/*.md text eol=lf
 *.sh text eol=lf
+docs/openapi.json text eol=lf
+frontend/src/api/generated.ts text eol=lf
