@@ -1,0 +1,7 @@
+{
+  "mode": "partial",
+  "selected_unit_ids": ["unit-12", "unit-13"],
+  "skipped_unit_ids": ["unit-4"],
+  "pages": [{"title": "负梯度方向", "concept_ids": ["gradient", "learning-rate"], "evidence_unit_ids": ["unit-12"], "route_state": "selected"}],
+  "invariants": ["mixed_concept_page_is_kept_when_any_concept_is_unmastered", "skipped_evidence_is_not_sent_to_course_generation"]
+}

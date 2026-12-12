@@ -1,0 +1,405 @@
+{
+  "date": "2026-10-31",
+  "status": "5 passed, 1 browser-specific skip",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 740
+    },
+    {
+      "width": 360,
+      "height": 800
+    },
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 430,
+      "height": 932
+    },
+    {
+      "width": 844,
+      "height": 390
+    }
+  ],
+  "reports": [
+    {
+      "engine": "chromium-touch",
+      "page": "projects",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:20.467Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "more-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:20.749Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": true
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "help-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:21.101Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "answer",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:21.393Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "data-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:21.759Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "reading",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:22.093Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "records",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:22.370Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "library",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:22.612Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "settings",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:22.891Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "chromium-touch",
+      "page": "settings-expanded",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:23.360Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "projects",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:30.975Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "more-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:31.486Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": true
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "help-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:32.126Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": 3
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "answer",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:32.594Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "data-dialog",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:33.250Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "reading",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:33.877Z",
+      "violations": 0,
+      "incomplete": [],
+      "closedDialogReferences": []
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "records",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:34.413Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "library",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:34.836Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "settings",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:35.258Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    },
+    {
+      "engine": "webkit-touch",
+      "page": "settings-expanded",
+      "axeVersion": "4.14.0",
+      "timestamp": "2026-10-31T05:59:36.093Z",
+      "violations": 0,
+      "incomplete": [
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "nodes": 1
+        }
+      ],
+      "closedDialogReferences": [
+        {
+          "id": "more-navigation",
+          "present": true,
+          "dialog": true,
+          "open": false
+        }
+      ]
+    }
+  ],
+  "zoom": {
+    "nativeBrowserZoom": 2,
+    "layout": 627,
+    "outer": 1280,
+    "visualScale": 1,
+    "dpr": 2,
+    "screenshotDimensions": {
+      "viewport": {
+        "width": 627,
+        "height": 400
+      },
+      "surface": {
+        "width": 1254,
+        "height": 800
+      }
+    }
+  },
+  "manualReview": {
+    "closedDialogReferences": "Controls refer to existing closed native dialogs; opening/closing and focus verified.",
+    "helpContrast": "Native-dialog background overlap could not be assessed by axe; three paragraphs manually checked, foreground #58677d / background #ffffff, ratio 5.752:1; no actual clipping or overlap observed."
+  },
+  "limitations": [
+    "Touch emulation, not physical iOS or an OS soft keyboard",
+    "No real screen-reader speech check",
+    "Table scrolling checked through scrollLeft, not a claimed physical swipe",
+    "0 axe violations is not full WCAG certification"
+  ]
+}

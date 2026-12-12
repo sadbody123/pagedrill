@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-12",
+  "type": "live-model-engineering-acceptance",
+  "model": "glm-5.3-flash",
+  "generationOptions": {
+    "reasoningEffort": "low",
+    "timeoutSeconds": 180
+  },
+  "status": "passed",
+  "elapsedSeconds": 166.086,
+  "outcomes": [
+    {
+      "stage": "discovery",
+      "concepts": 10,
+      "titles": 3,
+      "elapsedSeconds": 22.209
+    },
+    {
+      "stage": "diagnostic-and-course",
+      "answers": 10,
+      "unverified": true,
+      "pages": 10,
+      "elapsedSeconds": 158.733
+    },
+    {
+      "stage": "draft-lifecycle",
+      "phaseCounts": {
+        "pretest": 10,
+        "practice": 10,
+        "posttest": 10
+      },
+      "grading": "unverified",
+      "independentPasses": 0,
+      "sevenDayReviewBlockedUntilDue": true,
+      "remainingAnswersVia": "real RPC"
+    },
+    {
+      "stage": "practice-export-import-self-check",
+      "practiceUnverified": true,
+      "originalPageRestored": true,
+      "importedQuestions": 40,
+      "privateAnswersExcluded": true
+    }
+  ],
+  "restart": {
+    "executedAt": "2026-12-12T09:16:49.581Z",
+    "status": "passed",
+    "serverInstanceChanged": true,
+    "newBrowserContext": true,
+    "sameDataDirectory": true,
+    "phaseCounts": {
+      "pretest": 10,
+      "practice": 10,
+      "posttest": 10
+    },
+    "originalAnswerRestoredReadOnly": true,
+    "courseReadingPositionRestored": true,
+    "actualCourseListAndHistoryUIResponsive": true
+  },
+  "limitations": [
+    "Automated legitimate answers, not human learning evidence",
+    "Generated keys and self-checks remain unverified",
+    "No physical mobile keyboard or screen-reader test"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "format": "pptx",
+  "editable_text": true,
+  "aspect_ratio": "16:9",
+  "required_sections": ["title", "diagnostic_summary", "personalized_route", "source_locator"],
+  "required_entries": ["[Content_Types].xml", "ppt/presentation.xml", "ppt/slides/slide1.xml"],
+  "old_versions_become_stale_after_route_revision": true
+}

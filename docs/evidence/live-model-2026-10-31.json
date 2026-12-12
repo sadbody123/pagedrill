@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-10-31T06:05:11.143Z",
+  "type": "live-model-engineering-acceptance",
+  "outcomes": [
+    {
+      "stage": "discovery",
+      "concepts": 12,
+      "titles": 3,
+      "elapsedSeconds": 19.475
+    },
+    {
+      "stage": "diagnostic-and-course",
+      "answers": 12,
+      "unverified": true,
+      "pages": 11,
+      "elapsedSeconds": 161.763
+    },
+    {
+      "stage": "draft-lifecycle",
+      "phaseCounts": {
+        "pretest": 11,
+        "practice": 11,
+        "posttest": 11
+      },
+      "grading": "unverified",
+      "independentPasses": 0,
+      "sevenDayReviewBlockedUntilDue": true,
+      "remainingAnswersVia": "real RPC"
+    },
+    {
+      "stage": "practice-export-import-self-check",
+      "practiceUnverified": true,
+      "originalPageRestored": true,
+      "packHash": "170c443f62836c3b57f0003373d105a29eb5d1e5c34086af0f4ea73a868ce8cf",
+      "importedQuestions": 44,
+      "privateAnswersExcluded": true
+    }
+  ],
+  "limitations": [
+    "Automated legitimate answers, not human learning evidence",
+    "Generated keys and self-checks remain unverified",
+    "No physical mobile keyboard or screen-reader test"
+  ],
+  "model": "openai-compatible · glm-5.3-flash",
+  "generationOptions": {
+    "reasoningEffort": "low",
+    "timeoutSeconds": 180
+  },
+  "sessionID": "62513ef1-9c6f-441a-aaff-1492d61ce83a",
+  "courseID": "cee08c30-79a3-4342-b9e3-7c316658066b",
+  "packHash": "170c443f62836c3b57f0003373d105a29eb5d1e5c34086af0f4ea73a868ce8cf",
+  "firstSelfCheckID": "unit_1_pretest",
+  "status": "passed",
+  "elapsedSeconds": 170.48
+}

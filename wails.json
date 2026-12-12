@@ -1,0 +1,12 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "PageDrill",
+  "outputfilename": "pagedrill",
+  "frontend:install": "npm --prefix .. ci --cache ../.cache/npm",
+  "frontend:build": "npm --prefix .. run frontend:build",
+  "frontend:dev:watcher": "npm --prefix .. run frontend:dev",
+  "frontend:dev:serverUrl": "auto",
+  "author": {
+    "name": "sadbody123"
+  }
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PageDrill
+Comment=Practice SQL and learn from portable study projects
+Exec=pagedrill
+Icon=pagedrill
+Terminal=false
+Categories=Education;

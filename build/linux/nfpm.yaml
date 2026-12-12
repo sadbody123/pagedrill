@@ -1,0 +1,23 @@
+name: pagedrill
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: education
+priority: optional
+maintainer: PageDrill contributors
+description: Practice SQL and learn from portable study projects
+vendor: PageDrill
+homepage: https://github.com/sadbody123/pagedrill
+license: AGPL-3.0-only
+depends:
+  - libgtk-3-0
+  - libwebkit2gtk-4.1-0
+contents:
+  - src: build/bin/pagedrill
+    dst: /usr/bin/pagedrill
+    file_info:
+      mode: 0755
+  - src: build/linux/appicon-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/pagedrill.png
+  - src: build/linux/pagedrill.desktop
+    dst: /usr/share/applications/pagedrill.desktop

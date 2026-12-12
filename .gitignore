@@ -1,0 +1,67 @@
+# Environment variables
+.agents/
+.claude/
+.codex/
+.deepeval/
+.pytest_cache/
+venv/
+assets/pet-work/
+frontend/images/
+# Retired design drafts and comparison images from the private prototype
+/docs/ui-research/
+/docs/superpowers/
+/docs/assets/course-generator-overview.png
+/docs/images/ui-real-projects-desktop.png
+/docs/images/ui-real-task-desktop.png
+/docs/images/sql-first-task.png
+*.bundle
+*.cgbak
+*.sqlite*
+*.db
+*.db-wal
+*.db-shm
+!testdata/legacy/**
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+
+# Tool/runtime artifacts
+.vite/
+coverage/
+htmlcov/
+.cache/
+playwright-report/
+test-results/
+node_modules/
+dogfood-output/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Build / packaging
+build/*
+!build/appicon.png
+!build/linux/
+build/linux/appicon-512.png
+dist/
+frontend/dist/*
+!frontend/dist/
+!frontend/dist/.gitkeep
+frontend/wailsjs/
+
+# Local test / temp files
+tmp/
+temp/
+*.tmp
+
+# SQLite database
+data/
+.sisyphus/

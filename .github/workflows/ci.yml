@@ -1,0 +1,176 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y build-essential libgtk-3-dev libwebkit2gtk-4.1-dev
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - name: Check generated HTTP contract
+        run: |
+          go run ./cmd/apigen
+          git diff --exit-code -- docs/openapi.json frontend/src/api/generated.ts
+      - run: npm run frontend:typecheck
+      - run: npm run frontend:test
+      - run: npm run frontend:build
+      - name: Build standalone local Web server
+        run: go build -o build/bin/ ./cmd/server
+      - name: Validate SQL references with the packaged worker
+        shell: bash
+        run: |
+          export COURSE_GENERATOR_DATA_DIR="$RUNNER_TEMP/learning-smoke"
+          export COURSE_GENERATOR_LEGACY_DIR="$RUNNER_TEMP/learning-legacy"
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            build/bin/server.exe pack check examples/sql-foundations
+          else
+            build/bin/server pack check examples/sql-foundations
+          fi
+      - run: go test ./...
+      - run: go vet ./...
+      - name: Fuzz parsers
+        if: runner.os == 'Linux'
+        run: |
+          go test ./internal/content -run '^$' -fuzz FuzzParseOfficeArchive -fuzztime 20s
+          go test ./internal/content -run '^$' -fuzz FuzzParsePDF -fuzztime 20s
+      - run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.13.0
+      - name: Build desktop application
+        shell: bash
+        run: |
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
+            wails build -clean -tags webkit2_41
+          else
+            wails build -clean
+          fi
+      - name: Smoke test packaged CLI
+        shell: bash
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            build/bin/pagedrill.exe --help
+          elif [[ "${{ runner.os }}" == "macOS" ]]; then
+            "build/bin/PageDrill.app/Contents/MacOS/pagedrill" --help
+          else
+            build/bin/pagedrill --help
+          fi
+      - name: Smoke test packaged CLI commands
+        shell: bash
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            bin="build/bin/pagedrill.exe"
+          elif [[ "${{ runner.os }}" == "macOS" ]]; then
+            bin="build/bin/PageDrill.app/Contents/MacOS/pagedrill"
+          else
+            bin="build/bin/pagedrill"
+          fi
+          export COURSE_GENERATOR_BIN="$bin"
+          go test ./internal/cli -run TestPackagedCLI -count=1 -v -timeout 180s
+
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - run: npm run frontend:build
+      - run: npm run frontend:e2e:http
+      - run: npm run frontend:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+  performance:
+    runs-on: ubuntu-24.04
+    env:
+      COURSE_GENERATOR_PERF: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - run: go test ./internal/appcore ./internal/retrieval -run Performance -count=1 -timeout=5m
+
+  pptx-render:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install rendering tools
+        run: sudo apt-get update && sudo apt-get install -y libreoffice-impress poppler-utils imagemagick
+      - name: Generate PPTX fixture
+        env:
+          COURSE_GENERATOR_PPTX_FIXTURE: ${{ runner.temp }}/course.pptx
+        run: go test ./internal/pptx -run TestWriteCreatesEditableWidescreenDeck -count=1
+      - name: Render PPTX with LibreOffice
+        run: |
+          libreoffice --headless --convert-to pdf --outdir "${RUNNER_TEMP}" "${RUNNER_TEMP}/course.pptx"
+          test -s "${RUNNER_TEMP}/course.pdf"
+          pdftoppm -png -f 1 -l 1 -singlefile "${RUNNER_TEMP}/course.pdf" "${RUNNER_TEMP}/course-title"
+          pdftoppm -png -f 2 -l 2 -singlefile "${RUNNER_TEMP}/course.pdf" "${RUNNER_TEMP}/course-content"
+      - name: Verify rendered slide pixels
+        run: |
+          set -euo pipefail
+          for slide in "${RUNNER_TEMP}/course-title.png" "${RUNNER_TEMP}/course-content.png"; do
+            metrics="$(identify -format '%w %h %k %[fx:standard_deviation]' "${slide}")"
+            read -r width height colors deviation <<< "${metrics}"
+            echo "$(basename "${slide}"): ${width}x${height}, colors=${colors}, deviation=${deviation}"
+            test "${width}" -ge 1000
+            test "${height}" -ge 500
+            test "${colors}" -gt 1
+            awk -v value="${deviation}" 'BEGIN { exit !(value > 0.0001) }'
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: pptx-render-fixture
+          path: |
+            ${{ runner.temp }}/course.pptx
+            ${{ runner.temp }}/course.pdf
+            ${{ runner.temp }}/course-title.png
+            ${{ runner.temp }}/course-content.png
+          retention-days: 14

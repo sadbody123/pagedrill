@@ -1,0 +1,14 @@
+Original SQL lessons, exercises and synthetic datasets in examples/sql-foundations
+and their corresponding content literals in internal/learningpack/flagship.go:
+
+Copyright 2026 Course Generator contributors.
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+License: https://creativecommons.org/licenses/by/4.0/
+Legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Attribute Course Generator contributors and link to the project and license.
+Indicate changes when distributing modified content.
+
+The surrounding Go/TypeScript implementation remains AGPL-3.0-only. Links to
+SQLite documentation do not relicense upstream material. No original SQLite
+documentation prose is included in these project-authored lessons.

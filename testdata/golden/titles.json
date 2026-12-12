@@ -1,0 +1,10 @@
+{
+  "total_count": 3,
+  "iteration_used": 1,
+  "intent_summary": "理解梯度下降和学习率",
+  "titles": [
+    {"rank": 1, "title": "梯度下降：从方向到步长", "score": 0.92, "reason": "覆盖核心概念", "selected": true},
+    {"rank": 2, "title": "理解学习率", "score": 0.87, "reason": "聚焦实践", "selected": false},
+    {"rank": 3, "title": "优化算法入门", "score": 0.81, "reason": "渐进学习", "selected": false}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parameters": {"learn": 0.15, "slip": 0.10},
+  "minimum_grading_confidence": 0.80,
+  "minimum_skip_evidence": 2,
+  "states": [{"minimum_probability": 0.90, "state": "mastered"}, {"minimum_probability": 0.65, "state": "review"}, {"minimum_probability": 0.00, "state": "learn"}],
+  "route_changes_only_at_page_boundary": true
+}

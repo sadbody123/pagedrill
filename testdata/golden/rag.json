@@ -1,0 +1,5 @@
+{
+  "query": "梯度下降 学习率",
+  "coverage": {"supported": true, "minimum_units": 4, "evidence_unit_count": 4, "document_count": 4},
+  "evidence": [{"document_id": "doc-1", "content_unit_id": "unit-12", "document_title": "机器学习讲义", "locator": {"page": 12}, "excerpt": "梯度给出局部增长最快方向，参数沿负梯度更新。", "excerpt_hash": "golden-sha256"}]
+}

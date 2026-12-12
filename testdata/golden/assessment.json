@@ -1,0 +1,7 @@
+{
+  "item": {"item_type": "single_choice", "stem": "学习率控制什么？", "options": ["数据量", "更新步长", "标签数", "模型层数"], "answer": "B", "concept_ids": ["learning-rate"], "evidence_unit_ids": ["unit-13"], "difficulty": 0.4, "confidence": 1.0},
+  "public_fields": ["id", "item_type", "stem", "options", "concept_ids", "difficulty", "evidence_refs"],
+  "maximum_items": 12,
+  "maximum_items_per_concept": 3,
+  "early_stop_reliable_evidence": 2
+}

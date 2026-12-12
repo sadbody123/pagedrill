@@ -1,0 +1,28 @@
+name: Learning package correction
+description: Report an unclear lesson, incorrect grade, missing boundary case or source problem.
+title: "[Learning pack] "
+body:
+  - type: input
+    id: package
+    attributes:
+      label: Package ID, version and content hash
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: Skill or question ID
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Include the query, expected result and actual result. Remove private material and personal answers unrelated to the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Suggested correction and source
+      description: A counterexample fixture or source location is welcome; no agent-code knowledge is needed.

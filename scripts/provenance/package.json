@@ -1,0 +1,10 @@
+{
+  "name": "pagedrill-provenance",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": { "@actions/attest": "3.2.0" },
+  "overrides": {
+    "@sigstore/sign": { "@sigstore/core": "3.2.1" }
+  }
+}

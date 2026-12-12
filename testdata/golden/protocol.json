@@ -1,0 +1,5 @@
+{
+  "legacy": {"websocket_first_messages": ["user_input", "extend_session"], "selection_transport": "REST /api/sessions/{session_id}/select"},
+  "desktop": {"transport": "Wails typed binding", "services": ["App", "Library", "Discovery", "Diagnostic", "Course", "Learning", "History", "Settings", "Backup"], "job_events": ["job.progress", "job.completed", "job.failed", "job.cancelled"]},
+  "removed": ["teacher", "administrator", "tenant", "HTTP server", "WebSocket server"]
+}

@@ -1,0 +1,221 @@
+{
+  "source_commit": "92465fd",
+  "intentional_differences": [
+    "Go skips a concept only when probability is at least 0.90 and evidence_count is at least 2. Python classify_mastery uses probability alone.",
+    "Go grades short answers by normalized exact match. Python uses keyword coverage, token overlap, and a 0.75 score cutoff.",
+    "Go does not update BKT when grading confidence is below 0.80. Python update_bkt itself always applies the supplied weight; callers were expected to withhold low-confidence evidence.",
+    "Go keeps mixed-concept pages when any concept is unmastered, and a forced concept returns to the route. Python build_learning_path selects slides from probabilities only."
+  ],
+  "bkt": [
+    {
+      "prior": 0.2,
+      "correct": true,
+      "guess": 0.25,
+      "weight": 1.0,
+      "python": 0.552632
+    },
+    {
+      "prior": 0.2,
+      "correct": false,
+      "guess": 0.25,
+      "weight": 1.0,
+      "python": 0.177419
+    },
+    {
+      "prior": 0.5,
+      "correct": true,
+      "guess": 0.5,
+      "weight": 0.5,
+      "python": 0.598214
+    },
+    {
+      "prior": 0.9,
+      "correct": true,
+      "guess": 0.05,
+      "weight": 0.79,
+      "python": 0.97488
+    },
+    {
+      "prior": 0.65,
+      "correct": false,
+      "guess": 0.05,
+      "weight": 1.0,
+      "python": 0.288994
+    }
+  ],
+  "guess": [
+    {
+      "item_type": "true_false",
+      "option_count": 2,
+      "python": 0.5
+    },
+    {
+      "item_type": "single_choice",
+      "option_count": 4,
+      "python": 0.25
+    },
+    {
+      "item_type": "multiple_choice",
+      "option_count": 4,
+      "python": 0.05
+    },
+    {
+      "item_type": "numeric",
+      "option_count": 0,
+      "python": 0.05
+    },
+    {
+      "item_type": "short_answer",
+      "option_count": 0,
+      "python": 0.05
+    },
+    {
+      "item_type": "unknown",
+      "option_count": 0,
+      "python": 0.2
+    }
+  ],
+  "classify": [
+    {
+      "probability": 0.96,
+      "python": "mastered"
+    },
+    {
+      "probability": 0.9,
+      "python": "mastered"
+    },
+    {
+      "probability": 0.65,
+      "python": "review"
+    },
+    {
+      "probability": 0.649,
+      "python": "learn"
+    },
+    {
+      "probability": 0.2,
+      "python": "learn"
+    }
+  ],
+  "learning_path": {
+    "mode": "partial",
+    "slide_ids": [
+      "page-keep",
+      "page-mixed"
+    ],
+    "focus_concept_ids": [
+      "concept-rate"
+    ],
+    "mastered_ratio": 0.5,
+    "mastery": {
+      "concept-grad": 0.97,
+      "concept-rate": 0.4
+    }
+  },
+  "grading": [
+    {
+      "item_type": "single_choice",
+      "answer": {
+        "value": "B"
+      },
+      "response": {
+        "value": "B"
+      },
+      "rubric": {},
+      "python": {
+        "score": 1.0,
+        "correct": true,
+        "confidence": 1.0
+      }
+    },
+    {
+      "item_type": "single_choice",
+      "answer": {
+        "value": "A"
+      },
+      "response": {
+        "value": "B"
+      },
+      "rubric": {},
+      "python": {
+        "score": 0.0,
+        "correct": false,
+        "confidence": 1.0
+      }
+    },
+    {
+      "item_type": "true_false",
+      "answer": {
+        "value": true
+      },
+      "response": {
+        "value": false
+      },
+      "rubric": {},
+      "python": {
+        "score": 0.0,
+        "correct": false,
+        "confidence": 1.0
+      }
+    },
+    {
+      "item_type": "multiple_choice",
+      "answer": {
+        "values": [
+          "A",
+          "C"
+        ]
+      },
+      "response": {
+        "value": [
+          "C",
+          "A"
+        ]
+      },
+      "rubric": {},
+      "python": {
+        "score": 1.0,
+        "correct": true,
+        "confidence": 1.0
+      }
+    },
+    {
+      "item_type": "numeric",
+      "answer": {
+        "value": 0.25
+      },
+      "response": {
+        "value": 0.2500001
+      },
+      "rubric": {
+        "tolerance": 0.001
+      },
+      "python": {
+        "score": 1.0,
+        "correct": true,
+        "confidence": 0.98
+      }
+    },
+    {
+      "item_type": "short_answer",
+      "answer": {
+        "reference": "负梯度用于减小损失"
+      },
+      "response": {
+        "value": "负梯度用于减小损失并且学习率控制步长"
+      },
+      "rubric": {
+        "required_keywords": [
+          "负梯度",
+          "学习率"
+        ],
+        "minimum_matches": 2
+      },
+      "python": {
+        "score": 1.0,
+        "correct": true,
+        "confidence": 0.9
+      }
+    }
+  ]
+}

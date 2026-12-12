@@ -1,0 +1,8352 @@
+{
+  "schema_version": 1,
+  "id": "sql-foundations",
+  "version": "1.0.1",
+  "title": "SQL 查询与常见误区",
+  "description": "六项技能，30 道分阶段任务。先诊断，再练习，用陌生数据复测；不需要 API Key。参考内容经过自动回归检查，教学质量仍待人工审核与真实用户验证。",
+  "license": "CC-BY-4.0",
+  "attribution": "Original lessons, tasks and synthetic data © 2026 Course Generator contributors. Reference links point to SQLite documentation; no upstream prose is redistributed.",
+  "content_hash": "4d96e54223c13debba218a7ecce64cefc5f9216bc34040d97e02fbce31dbfd0d",
+  "sources": [
+    {
+      "id": "sqlite_select",
+      "title": "SQLite SELECT",
+      "url": "https://www.sqlite.org/lang_select.html",
+      "locator": "SELECT processing, joins, grouping, ordering",
+      "license": "Reference link only; original project explanations CC-BY-4.0",
+      "revision": "SQLite SELECT semantics; checked against bundled runtime"
+    },
+    {
+      "id": "sqlite_expr",
+      "title": "SQLite expressions",
+      "url": "https://www.sqlite.org/lang_expr.html",
+      "locator": "NULL and comparison expressions",
+      "license": "Reference link only; original project explanations CC-BY-4.0",
+      "revision": "SQLite expression semantics; checked against bundled runtime"
+    }
+  ],
+  "skills": [
+    {
+      "id": "filter",
+      "title": "过滤记录",
+      "lesson": "# 过滤记录\nSELECT 决定返回哪些列，WHERE 决定保留哪些记录。AND 要求两个条件同时成立。先确定每一行代表什么，再写条件。\n\n例：SELECT name FROM people WHERE score \u003e= 80 AND team_id = 1;\n\n边界：\u003e= 包含边界值，\u003e 不包含。没有 ORDER BY 时不要依赖显示顺序。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "nulls",
+      "title": "处理 NULL",
+      "lesson": "# 处理 NULL\nNULL 表示缺失信息，不是零或空字符串。用 IS NULL / IS NOT NULL 检查缺失，不能用 = NULL。\n\n例：SELECT name FROM people WHERE score IS NULL;\n\nCOUNT(*) 数行，COUNT(score) 只数非 NULL 的 score。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": [
+        "filter"
+      ]
+    },
+    {
+      "id": "joins",
+      "title": "连接表",
+      "lesson": "# 连接表\nJOIN 的 ON 条件描述两张表的关联。INNER JOIN 只保留能匹配的行。LEFT JOIN 保留左表所有行，没有匹配的右侧列为 NULL。\n\n例：SELECT p.name, t.label FROM people p LEFT JOIN teams t ON p.team_id = t.id;\n\n右表条件写进 WHERE 可能丢掉 LEFT JOIN 产生的 NULL 行。检查重复键是否会扩张结果。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": [
+        "filter"
+      ]
+    },
+    {
+      "id": "aggregate",
+      "title": "聚合结果",
+      "lesson": "# 聚合结果\nGROUP BY 将记录分组；COUNT(*) 计算每组行数，COUNT(score) 忽略缺失分数。SUM 和 AVG 同样忽略 NULL。\n\n例：SELECT team_id, COUNT(*) FROM people GROUP BY team_id;\n\n不要返回既未分组又未聚合的列：它通常不能表达稳定的业务含义。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": [
+        "filter"
+      ]
+    },
+    {
+      "id": "having",
+      "title": "筛选分组",
+      "lesson": "# 筛选分组\nWHERE 在聚合之前筛选记录，HAVING 在聚合之后筛选分组。先想清楚条件约束单条记录还是整组统计。\n\n例：SELECT team_id, COUNT(*) FROM people GROUP BY team_id HAVING COUNT(*) \u003e= 2;\n\nCOUNT(score) 和 COUNT(*) 在存在缺失分数时不同。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": [
+        "aggregate"
+      ]
+    },
+    {
+      "id": "ordering",
+      "title": "排序与并列",
+      "lesson": "# 排序与并列\nORDER BY 指定结果顺序。分数相同时用唯一 id 作第二排序条件，才能得到稳定的前 N 名。\n\n例：SELECT name FROM people WHERE score IS NOT NULL ORDER BY score DESC, id ASC LIMIT 3;\n\nLIMIT 没有 ORDER BY 时不代表最高、最低或最早。",
+      "source_ids": [
+        "sqlite_select",
+        "sqlite_expr"
+      ],
+      "prerequisites": [
+        "filter"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "filter_1",
+      "skill_id": "filter",
+      "phase": "pretest",
+      "prompt": "返回 score \u003e= 70 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score \u003e= 70",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter_2",
+      "skill_id": "filter",
+      "phase": "pretest",
+      "prompt": "返回 team_id = 1 且 score \u003c 80 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE team_id=1 AND score\u003c80",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter_3",
+      "skill_id": "filter",
+      "phase": "practice",
+      "prompt": "返回 score \u003e= 60 且 score \u003c 90 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score\u003e=60 AND score\u003c90",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter_4",
+      "skill_id": "filter",
+      "phase": "posttest",
+      "prompt": "返回 team_id = 2 且 score \u003e= 50 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE team_id=2 AND score\u003e=50",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "filter_5",
+      "skill_id": "filter",
+      "phase": "review_7d",
+      "prompt": "返回 score \u003c 60 或 team_id = 3 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score\u003c60 OR team_id=3",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nulls_1",
+      "skill_id": "nulls",
+      "phase": "pretest",
+      "prompt": "返回缺失 score 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NULL",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nulls_2",
+      "skill_id": "nulls",
+      "phase": "pretest",
+      "prompt": "返回有 score 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NOT NULL",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nulls_3",
+      "skill_id": "nulls",
+      "phase": "practice",
+      "prompt": "返回缺失 team_id 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE team_id IS NULL",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nulls_4",
+      "skill_id": "nulls",
+      "phase": "posttest",
+      "prompt": "返回缺失 score 且 team_id = 2 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NULL AND team_id=2",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nulls_5",
+      "skill_id": "nulls",
+      "phase": "review_7d",
+      "prompt": "返回既有 score 又缺失 team_id 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NOT NULL AND team_id IS NULL",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins_1",
+      "skill_id": "joins",
+      "phase": "pretest",
+      "prompt": "用内连接返回能匹配团队的人的 name 和团队 label。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT p.name,t.label FROM people p JOIN teams t ON p.team_id=t.id",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins_2",
+      "skill_id": "joins",
+      "phase": "pretest",
+      "prompt": "用左连接返回所有人的 name 和团队 label。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT p.name,t.label FROM people p LEFT JOIN teams t ON p.team_id=t.id",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins_3",
+      "skill_id": "joins",
+      "phase": "practice",
+      "prompt": "返回没有匹配团队的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT p.name FROM people p LEFT JOIN teams t ON p.team_id=t.id WHERE t.id IS NULL",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins_4",
+      "skill_id": "joins",
+      "phase": "posttest",
+      "prompt": "返回团队 label 为 Blue 的人的 name。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT p.name FROM people p JOIN teams t ON p.team_id=t.id WHERE t.label='Blue'",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joins_5",
+      "skill_id": "joins",
+      "phase": "review_7d",
+      "prompt": "返回团队 label 为 Green 的人的 name 和 score。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT p.name,p.score FROM people p JOIN teams t ON p.team_id=t.id WHERE t.label='Green'",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aggregate_1",
+      "skill_id": "aggregate",
+      "phase": "pretest",
+      "prompt": "返回人数 COUNT(*)，只返回一个数。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT COUNT(*) FROM people",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aggregate_2",
+      "skill_id": "aggregate",
+      "phase": "pretest",
+      "prompt": "返回非空 score 数量，只返回一个数。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT COUNT(score) FROM people",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aggregate_3",
+      "skill_id": "aggregate",
+      "phase": "practice",
+      "prompt": "按 team_id 返回 team_id、人数。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,COUNT(*) FROM people GROUP BY team_id",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aggregate_4",
+      "skill_id": "aggregate",
+      "phase": "posttest",
+      "prompt": "按 team_id 返回 team_id、非空 score 数量。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,COUNT(score) FROM people GROUP BY team_id",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aggregate_5",
+      "skill_id": "aggregate",
+      "phase": "review_7d",
+      "prompt": "按 team_id 返回 team_id、score 总和。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,SUM(score) FROM people GROUP BY team_id",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "having_1",
+      "skill_id": "having",
+      "phase": "pretest",
+      "prompt": "按 team_id 返回 team_id、人数，只保留人数 \u003e= 2 的组。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,COUNT(*) FROM people GROUP BY team_id HAVING COUNT(*)\u003e=2",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "having_2",
+      "skill_id": "having",
+      "phase": "pretest",
+      "prompt": "按 team_id 返回 team_id、非空 score 数量，只保留非空 score 数量 \u003e= 2 的组。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,COUNT(score) FROM people GROUP BY team_id HAVING COUNT(score)\u003e=2",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "having_3",
+      "skill_id": "having",
+      "phase": "practice",
+      "prompt": "按 team_id 返回 team_id、score 总和，只保留总和 \u003e= 100 的组。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,SUM(score) FROM people GROUP BY team_id HAVING SUM(score)\u003e=100",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "having_4",
+      "skill_id": "having",
+      "phase": "posttest",
+      "prompt": "按 team_id 返回 team_id、平均 score，只保留平均 score \u003e= 60 的组。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,AVG(score) FROM people GROUP BY team_id HAVING AVG(score)\u003e=60",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "having_5",
+      "skill_id": "having",
+      "phase": "review_7d",
+      "prompt": "先保留 score \u003e= 50 的人，再按 team_id 返回 team_id、人数，只保留人数 \u003e= 2 的组。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT team_id,COUNT(*) FROM people WHERE score\u003e=50 GROUP BY team_id HAVING COUNT(*)\u003e=2",
+      "ordered": false,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering_1",
+      "skill_id": "ordering",
+      "phase": "pretest",
+      "prompt": "返回有 score 的人的 name，按 score 降序、id 升序。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NOT NULL ORDER BY score DESC,id ASC",
+      "ordered": true,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_0",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_0",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_0",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_0",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_0",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_0",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_0",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_0",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_0",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  19,
+                  "Lea_1",
+                  3,
+                  90
+                ],
+                [
+                  18,
+                  "Kim_1",
+                  1,
+                  80
+                ],
+                [
+                  14,
+                  "Jo_1",
+                  2,
+                  50
+                ],
+                [
+                  23,
+                  "Dee_1",
+                  1,
+                  20
+                ],
+                [
+                  2,
+                  "Xia_1",
+                  2,
+                  90
+                ],
+                [
+                  11,
+                  "Ray_1",
+                  2,
+                  49
+                ],
+                [
+                  7,
+                  "Zoe_1",
+                  2,
+                  null
+                ],
+                [
+                  6,
+                  "Alex_1",
+                  3,
+                  30
+                ],
+                [
+                  12,
+                  "Kai_1",
+                  3,
+                  null
+                ],
+                [
+                  4,
+                  "Mel_1",
+                  null,
+                  null
+                ],
+                [
+                  21,
+                  "Zen_1",
+                  null,
+                  20
+                ],
+                [
+                  25,
+                  "Nik_1",
+                  0,
+                  0
+                ],
+                [
+                  27,
+                  "Tay_1",
+                  0,
+                  60
+                ],
+                [
+                  29,
+                  "Sam_1",
+                  1,
+                  null
+                ],
+                [
+                  15,
+                  "Vic_1",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering_2",
+      "skill_id": "ordering",
+      "phase": "pretest",
+      "prompt": "返回人的 name，按 id 降序，只取前 2 行。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people ORDER BY id DESC LIMIT 2",
+      "ordered": true,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_2",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_2",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_2",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_2",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_2",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_2",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_2",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_2",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_2",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  49,
+                  "Lea_3",
+                  3,
+                  90
+                ],
+                [
+                  48,
+                  "Kim_3",
+                  1,
+                  80
+                ],
+                [
+                  44,
+                  "Jo_3",
+                  2,
+                  50
+                ],
+                [
+                  53,
+                  "Dee_3",
+                  1,
+                  20
+                ],
+                [
+                  32,
+                  "Xia_3",
+                  2,
+                  90
+                ],
+                [
+                  41,
+                  "Ray_3",
+                  2,
+                  48
+                ],
+                [
+                  37,
+                  "Zoe_3",
+                  2,
+                  null
+                ],
+                [
+                  36,
+                  "Alex_3",
+                  3,
+                  30
+                ],
+                [
+                  42,
+                  "Kai_3",
+                  3,
+                  null
+                ],
+                [
+                  34,
+                  "Mel_3",
+                  null,
+                  null
+                ],
+                [
+                  51,
+                  "Zen_3",
+                  null,
+                  20
+                ],
+                [
+                  55,
+                  "Nik_3",
+                  0,
+                  0
+                ],
+                [
+                  57,
+                  "Tay_3",
+                  0,
+                  60
+                ],
+                [
+                  59,
+                  "Sam_3",
+                  1,
+                  null
+                ],
+                [
+                  45,
+                  "Vic_3",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering_3",
+      "skill_id": "ordering",
+      "phase": "practice",
+      "prompt": "返回有 score 的人的 name，按 score 升序、id 升序，只取前 3 行。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NOT NULL ORDER BY score ASC,id ASC LIMIT 3",
+      "ordered": true,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_4",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_4",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_4",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_4",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_4",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_4",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_4",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_4",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_4",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  79,
+                  "Lea_5",
+                  3,
+                  90
+                ],
+                [
+                  78,
+                  "Kim_5",
+                  1,
+                  80
+                ],
+                [
+                  74,
+                  "Jo_5",
+                  2,
+                  50
+                ],
+                [
+                  83,
+                  "Dee_5",
+                  1,
+                  20
+                ],
+                [
+                  62,
+                  "Xia_5",
+                  2,
+                  90
+                ],
+                [
+                  71,
+                  "Ray_5",
+                  2,
+                  47
+                ],
+                [
+                  67,
+                  "Zoe_5",
+                  2,
+                  null
+                ],
+                [
+                  66,
+                  "Alex_5",
+                  3,
+                  30
+                ],
+                [
+                  72,
+                  "Kai_5",
+                  3,
+                  null
+                ],
+                [
+                  64,
+                  "Mel_5",
+                  null,
+                  null
+                ],
+                [
+                  81,
+                  "Zen_5",
+                  null,
+                  20
+                ],
+                [
+                  85,
+                  "Nik_5",
+                  0,
+                  0
+                ],
+                [
+                  87,
+                  "Tay_5",
+                  0,
+                  60
+                ],
+                [
+                  89,
+                  "Sam_5",
+                  1,
+                  null
+                ],
+                [
+                  75,
+                  "Vic_5",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering_4",
+      "skill_id": "ordering",
+      "phase": "posttest",
+      "prompt": "返回有 score 的人的 name，按 score 降序、id 降序，只取前 3 行。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE score IS NOT NULL ORDER BY score DESC,id DESC LIMIT 3",
+      "ordered": true,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_6",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_6",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_6",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_6",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_6",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_6",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_6",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_6",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_6",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  109,
+                  "Lea_7",
+                  3,
+                  90
+                ],
+                [
+                  108,
+                  "Kim_7",
+                  1,
+                  80
+                ],
+                [
+                  104,
+                  "Jo_7",
+                  2,
+                  50
+                ],
+                [
+                  113,
+                  "Dee_7",
+                  1,
+                  20
+                ],
+                [
+                  92,
+                  "Xia_7",
+                  2,
+                  90
+                ],
+                [
+                  101,
+                  "Ray_7",
+                  2,
+                  46
+                ],
+                [
+                  97,
+                  "Zoe_7",
+                  2,
+                  null
+                ],
+                [
+                  96,
+                  "Alex_7",
+                  3,
+                  30
+                ],
+                [
+                  102,
+                  "Kai_7",
+                  3,
+                  null
+                ],
+                [
+                  94,
+                  "Mel_7",
+                  null,
+                  null
+                ],
+                [
+                  111,
+                  "Zen_7",
+                  null,
+                  20
+                ],
+                [
+                  115,
+                  "Nik_7",
+                  0,
+                  0
+                ],
+                [
+                  117,
+                  "Tay_7",
+                  0,
+                  60
+                ],
+                [
+                  119,
+                  "Sam_7",
+                  1,
+                  null
+                ],
+                [
+                  105,
+                  "Vic_7",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordering_5",
+      "skill_id": "ordering",
+      "phase": "review_7d",
+      "prompt": "返回 team_id = 2 的人的 name，按 id 升序。",
+      "hint": "先检查本技能讲解，再确认返回列、NULL 与边界条件。使用提示的通过会单独记录。",
+      "solution": "SELECT name FROM people WHERE team_id=2 ORDER BY id ASC",
+      "ordered": true,
+      "fixtures": [
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ada_8",
+                  1,
+                  70
+                ],
+                [
+                  2,
+                  "Bo_8",
+                  1,
+                  90
+                ],
+                [
+                  3,
+                  "Cy_8",
+                  2,
+                  null
+                ],
+                [
+                  4,
+                  "Dee_8",
+                  2,
+                  55
+                ],
+                [
+                  5,
+                  "Eve_8",
+                  3,
+                  85
+                ],
+                [
+                  6,
+                  "Fox_8",
+                  null,
+                  40
+                ],
+                [
+                  7,
+                  "Gia_8",
+                  9,
+                  90
+                ],
+                [
+                  8,
+                  "Hal_8",
+                  2,
+                  70
+                ],
+                [
+                  9,
+                  "Ada_8",
+                  1,
+                  70
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  1,
+                  "Red"
+                ],
+                [
+                  2,
+                  "Blue"
+                ],
+                [
+                  3,
+                  "Green"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "tables": [
+            {
+              "name": "people",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "name",
+                  "type": "TEXT"
+                },
+                {
+                  "name": "team_id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "score",
+                  "type": "INTEGER"
+                }
+              ],
+              "rows": [
+                [
+                  139,
+                  "Lea_9",
+                  3,
+                  90
+                ],
+                [
+                  138,
+                  "Kim_9",
+                  1,
+                  80
+                ],
+                [
+                  134,
+                  "Jo_9",
+                  2,
+                  50
+                ],
+                [
+                  143,
+                  "Dee_9",
+                  1,
+                  20
+                ],
+                [
+                  122,
+                  "Xia_9",
+                  2,
+                  90
+                ],
+                [
+                  131,
+                  "Ray_9",
+                  2,
+                  45
+                ],
+                [
+                  127,
+                  "Zoe_9",
+                  2,
+                  null
+                ],
+                [
+                  126,
+                  "Alex_9",
+                  3,
+                  30
+                ],
+                [
+                  132,
+                  "Kai_9",
+                  3,
+                  null
+                ],
+                [
+                  124,
+                  "Mel_9",
+                  null,
+                  null
+                ],
+                [
+                  141,
+                  "Zen_9",
+                  null,
+                  20
+                ],
+                [
+                  145,
+                  "Nik_9",
+                  0,
+                  0
+                ],
+                [
+                  147,
+                  "Tay_9",
+                  0,
+                  60
+                ],
+                [
+                  149,
+                  "Sam_9",
+                  1,
+                  null
+                ],
+                [
+                  135,
+                  "Vic_9",
+                  9,
+                  null
+                ]
+              ]
+            },
+            {
+              "name": "teams",
+              "columns": [
+                {
+                  "name": "id",
+                  "type": "INTEGER"
+                },
+                {
+                  "name": "label",
+                  "type": "TEXT"
+                }
+              ],
+              "rows": [
+                [
+                  0,
+                  "Gold"
+                ],
+                [
+                  1,
+                  "Green"
+                ],
+                [
+                  2,
+                  "Red"
+                ],
+                [
+                  3,
+                  "Blue"
+                ],
+                [
+                  4,
+                  "Empty"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

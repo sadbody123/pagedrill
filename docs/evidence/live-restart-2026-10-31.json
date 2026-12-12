@@ -1,0 +1,17 @@
+{
+  "executedAt": "2026-10-31T06:10:38.594Z",
+  "status": "passed",
+  "serverInstanceChanged": true,
+  "newBrowserContext": true,
+  "sameDataDirectory": true,
+  "phaseCounts": {
+    "pretest": 11,
+    "practice": 11,
+    "posttest": 11
+  },
+  "originalAnswerRestoredReadOnly": true,
+  "courseReadingPositionRestored": true,
+  "actualCourseListAndHistoryUIResponsive": true,
+  "courseID": "cee08c30-79a3-4342-b9e3-7c316658066b",
+  "packHash": "170c443f62836c3b57f0003373d105a29eb5d1e5c34086af0f4ea73a868ce8cf"
+}

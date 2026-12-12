@@ -1,0 +1,49 @@
+{
+  "name": "pagedrill",
+  "private": true,
+  "description": "Turn technical material into portable, runnable learning projects with independent assessments.",
+  "license": "AGPL-3.0-only",
+  "author": "sadbody123",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sadbody123/pagedrill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sadbody123/pagedrill/issues"
+  },
+  "homepage": "https://github.com/sadbody123/pagedrill#readme",
+  "type": "module",
+  "scripts": {
+    "frontend:dev": "vite --host 127.0.0.1 --port 5500",
+    "frontend:build": "vite build",
+    "frontend:typecheck": "tsc -p frontend/tsconfig.json --noEmit",
+    "frontend:test": "vitest run",
+    "frontend:e2e": "playwright test",
+    "api:generate": "go run ./cmd/apigen",
+    "web:serve": "go run ./cmd/server",
+    "web:build": "npm run frontend:build && go build -o build/bin/ ./cmd/server",
+    "frontend:e2e:http": "playwright test --config playwright.http.config.ts",
+    "frontend:e2e:mobile": "playwright test --config playwright.mobile.config.ts",
+    "frontend:e2e:live": "playwright test --config playwright.live.config.ts",
+    "frontend:e2e:live:restart": "node frontend/e2e-live/restart-check.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.1.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.10.1",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^27.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.7",
+    "vitest": "^4.0.15"
+  }
+}
